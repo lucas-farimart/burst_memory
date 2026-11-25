@@ -1,76 +1,311 @@
 xrun(64): 24.09-s001: (c) Copyright 1995-2024 Cadence Design Systems, Inc.
-TOOL:	xrun(64)	24.09-s001: Started on Nov 05, 2026 at 11:25:46 -03
+TOOL:	xrun(64)	24.09-s001: Started on Nov 25, 2026 at 12:11:04 -03
 xrun
 	-64bit
 	-sv
 	-access +rwc
-	-timescale 1ns/1ns
-	-f run_mult.f
-		../rtl/booth_radix_4.sv
-		../rtl/mem_ctrl.sv
-		../rtl/mem_model.sv
-		../tb/tb_mem_mult.sv
+	-timescale 1ns/10ps
+	-f run_phased.f
+		../rtl/sram_32x512_1rw.v
+		../rtl/mem_ctrl_phd.sv
+		../tb/tb_mem_ctrl_phd.sv
 	-gui
-file: ../rtl/mem_ctrl.sv
-	module worklib.memory_ctrl:sv
-		errors: 0, warnings: 0
-file: ../rtl/mem_model.sv
-	module worklib.memory_model:sv
-		errors: 0, warnings: 0
-file: ../tb/tb_mem_mult.sv
-	module worklib.tb_memory_mult:sv
+	-s
+Recompiling... reason: file '../rtl/sram_32x512_1rw.v' is newer than expected.
+	expected: Wed Nov 25 12:09:36 2026
+	actual:   Wed Nov 25 12:10:52 2026
+file: ../rtl/sram_32x512_1rw.v
+	module worklib.sram_32x512_1rw:v
 		errors: 0, warnings: 0
 		Caching library 'worklib' ....... Done
 	Elaborating the design hierarchy:
 	Top level design units:
-		tb_memory_mult
+		tb_memory_ctrl
 	Building instance overlay tables: .................... Done
 	Generating native compiled code:
-		worklib.memory_model:sv <0x09ddb7ea>
-			streams:   4, words:  3032
-		worklib.tb_memory_mult:sv <0x3ad34978>
-			streams:  22, words: 15672
-		worklib.memory_ctrl:sv <0x5727631c>
-			streams:  30, words: 12620
+		worklib.sram_32x512_1rw:v <0x7d066b7c>
+			streams:   4, words:  4696
 	Building instance specific data structures.
 	Loading native compiled code:     .................... Done
 	Design hierarchy summary:
-		                 Instances  Unique
-		Modules:                14       4
-		Registers:             139      60
-		Scalar wires:           76       -
-		Vectored wires:         52       -
-		Always blocks:          51      21
-		Initial blocks:         15       6
-		Parallel blocks:        10       1
-		Cont. assignments:       3       2
-		Pseudo assignments:     85       -
-		Process Clocks:         18       3
-		Simulation timescale:  1ps
-	Writing initial simulation snapshot: worklib.tb_memory_mult:sv
+		                  Instances  Unique
+		Modules:                  6       3
+		Registers:               43      25
+		Scalar wires:            16       -
+		Vectored wires:          19       -
+		Always blocks:           29      17
+		Initial blocks:           7       4
+		Cont. assignments:        1       1
+		Pseudo assignments:      29       -
+		Process Clocks:          12       6
+		Simulation timescale:  10ps
+	Writing initial simulation snapshot: worklib.tb_memory_ctrl:sv
 xmsim: *W,NOMTDGUI: Multi-Threaded Dumping is disabled for interactive debug mode.
-
--------------------------------------
-Relinquished control to SimVision...
 xcelium> 
 xcelium> source /usr/local/cds/XCELIUM2409/tools/xcelium/files/xmsimrc
-xcelium> database -open waves -into waves.shm -default
-Created default SHM database waves
-xcelium> probe -create -shm tb_memory_mult.clk tb_memory_mult.rstn tb_memory_mult.enb_a tb_memory_mult.valid_a tb_memory_mult.size_a tb_memory_mult.rdata_a tb_memory_mult.enb_b tb_memory_mult.valid_b tb_memory_mult.size_b tb_memory_mult.rdata_b tb_memory_mult.mult_vld_i tb_memory_mult.mult_vld_o tb_memory_mult.mult_o tb_memory_mult.mult_tb tb_memory_mult.fifo_rdata_a tb_memory_mult.fifo_rdata_b
-Created probe 1
+xcelium> 
+-------------------------------------
+Relinquished control to SimVision...
+# Restoring simulation environment...
+xcelium> input -quiet .reinvoke.sim
+xcelium> file delete .reinvoke.sim
 xcelium> run
 
 
-===========================================================
-      ___             _       _     __  __      _ _        
-     | _ )_  _ _ _ __| |_   _| |_  |  \/  |_  _| | |_     
-     | _ \ || | '_(_-<  _| |_   _| | |\/| | || | |  _|   
-     |___/\_,_|_| /__/\__|   |_|   |_|  |_|\_,_|_|\__| 
-===========================================================
+===========================================================================
+    ___ _                    _   __  __                   _                
+   | _ \ |_  __ _ ___ ___ __| | |  \/  |___ _ __  ___ _ _(_)___ ___      
+   |  _/ ' \/ _` (_-</ -_) _` | | |\/| / -_) '  \/ _ \ '_| / -_|_-<    
+   |_| |_||_\__,_/__/\___\__,_| |_|  |_\___|_|_|_\___/_| |_\___/__/  
+===========================================================================
 
 
+                  34 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000000 dout0=00000001000000010000000100000001
+                  38 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000000 dout0=00000001000000010000000100000001
+                  42 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000000 dout0=00000001000000010000000100000001
+                  46 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000000 dout0=00000001000000010000000100000001
+                  50 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000001 dout0=00000010000000100000001000000010
+                  54 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000001 dout0=00000010000000100000001000000010
+                  58 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000001 dout0=00000010000000100000001000000010
+                  62 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000001 dout0=00000010000000100000001000000010
+                  66 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000010 dout0=00000011000000110000001100000011
+                  70 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000010 dout0=00000011000000110000001100000011
+                  74 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000010 dout0=00000011000000110000001100000011
+                  78 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000010 dout0=00000011000000110000001100000011
+                  82 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000011 dout0=00000100000001000000010000000100
+                  86 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000011 dout0=00000100000001000000010000000100
+                  90 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000011 dout0=00000100000001000000010000000100
+                  94 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000011 dout0=00000100000001000000010000000100
+                  98 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000100 dout0=00000101000001010000010100000101
+                 102 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000100 dout0=00000101000001010000010100000101
+                 106 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000100 dout0=00000101000001010000010100000101
+                 110 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000100 dout0=00000101000001010000010100000101
+                 114 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000101 dout0=00000110000001100000011000000110
+                 118 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000101 dout0=00000110000001100000011000000110
+                 122 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000101 dout0=00000110000001100000011000000110
+                 126 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000101 dout0=00000110000001100000011000000110
+                 130 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000110 dout0=00000111000001110000011100000111
+                 134 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000110 dout0=00000111000001110000011100000111
+                 138 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000110 dout0=00000111000001110000011100000111
+                 142 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000110 dout0=00000111000001110000011100000111
+                 146 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000000111 dout0=00001000000010000000100000001000
+                 150 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000000111 dout0=00001000000010000000100000001000
+                 154 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000000111 dout0=00001000000010000000100000001000
+                 158 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000000111 dout0=00001000000010000000100000001000
+                 162 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001000 dout0=00001001000010010000100100001001
+                 166 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001000 dout0=00001001000010010000100100001001
+                 170 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001000 dout0=00001001000010010000100100001001
+                 174 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001000 dout0=00001001000010010000100100001001
+                 178 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001001 dout0=00001010000010100000101000001010
+                 182 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001001 dout0=00001010000010100000101000001010
+                 186 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001001 dout0=00001010000010100000101000001010
+                 190 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001001 dout0=00001010000010100000101000001010
+                 194 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001010 dout0=00111100100110000010010001110111
+                 198 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001010 dout0=00111100100110000010010001110111
+                 202 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001010 dout0=00111100100110000010010001110111
+                 206 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001010 dout0=00111100100110000010010001110111
+                 210 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001011 dout0=01100010011001100101111011011111
+                 214 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001011 dout0=01100010011001100101111011011111
+                 218 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001011 dout0=01100010011001100101111011011111
+                 222 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001011 dout0=01100010011001100101111011011111
+                 226 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001100 dout0=11010110000101001011000110110110
+                 230 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001100 dout0=11010110000101001011000110110110
+                 234 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001100 dout0=11010110000101001011000110110110
+                 238 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001100 dout0=11010110000101001011000110110110
+                 242 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001101 dout0=10001010000100111100000000100100
+                 246 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001101 dout0=10001010000100111100000000100100
+                 250 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001101 dout0=10001010000100111100000000100100
+                 254 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001101 dout0=10001010000100111100000000100100
+                 258 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001110 dout0=00110000100010101100101101110010
+                 262 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001110 dout0=00110000100010101100101101110010
+                 266 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001110 dout0=00110000100010101100101101110010
+                 270 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001110 dout0=00110000100010101100101101110010
+                 274 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000001111 dout0=01111100001101100111101000110101
+                 278 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000001111 dout0=01111100001101100111101000110101
+                 282 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000001111 dout0=01111100001101100111101000110101
+                 286 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000001111 dout0=01111100001101100111101000110101
+                 290 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010000 dout0=11001110101011110110111011111111
+                 294 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010000 dout0=11001110101011110110111011111111
+                 298 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010000 dout0=11001110101011110110111011111111
+                 302 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010000 dout0=11001110101011110110111011111111
+                 306 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010001 dout0=01011100101110000110111111110100
+                 310 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010001 dout0=01011100101110000110111111110100
+                 314 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010001 dout0=01011100101110000110111111110100
+                 318 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010001 dout0=01011100101110000110111111110100
+                 322 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010010 dout0=11111001001100100011000100101011
+                 326 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010010 dout0=11111001001100100011000100101011
+                 330 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010010 dout0=11111001001100100011000100101011
+                 334 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010010 dout0=11111001001100100011000100101011
+                 338 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010011 dout0=10111101110010110000100000011001
+                 342 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010011 dout0=10111101110010110000100000011001
+                 346 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010011 dout0=10111101110010110000100000011001
+                 350 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010011 dout0=10111101110010110000100000011001
+                 354 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010100 dout0=11010001000010101000110101000111
+                 358 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010100 dout0=11010001000010101000110101000111
+                 362 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010100 dout0=11010001000010101000110101000111
+                 366 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010100 dout0=11010001000010101000110101000111
+                 370 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010101 dout0=00011110000001001111101010101001
+                 374 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010101 dout0=00011110000001001111101010101001
+                 378 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010101 dout0=00011110000001001111101010101001
+                 382 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010101 dout0=00011110000001001111101010101001
+                 386 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010110 dout0=11101111001101101000000101001001
+                 390 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010110 dout0=11101111001101101000000101001001
+                 394 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010110 dout0=11101111001101101000000101001001
+                 398 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010110 dout0=11101111001101101000000101001001
+                 402 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000010111 dout0=01101110100000000011111010100001
+                 406 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000010111 dout0=01101110100000000011111010100001
+                 410 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000010111 dout0=01101110100000000011111010100001
+                 414 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000010111 dout0=01101110100000000011111010100001
+                 418 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011000 dout0=00000111011111000111000111110000
+                 422 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011000 dout0=00000111011111000111000111110000
+                 426 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011000 dout0=00000111011111000111000111110000
+                 430 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011000 dout0=00000111011111000111000111110000
+                 434 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011001 dout0=10001111010000110101100100101110
+                 438 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011001 dout0=10001111010000110101100100101110
+                 442 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011001 dout0=10001111010000110101100100101110
+                 446 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011001 dout0=10001111010000110101100100101110
+                 450 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011010 dout0=00000111011010001100000001111100
+                 454 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011010 dout0=00000111011010001100000001111100
+                 458 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011010 dout0=00000111011010001100000001111100
+                 462 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011010 dout0=00000111011010001100000001111100
+                 466 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011011 dout0=00110111110111001000011001111010
+                 470 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011011 dout0=00110111110111001000011001111010
+                 474 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011011 dout0=00110111110111001000011001111010
+                 478 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011011 dout0=00110111110111001000011001111010
+                 482 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011100 dout0=10110010111010000100101111010001
+                 486 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011100 dout0=10110010111010000100101111010001
+                 490 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011100 dout0=10110010111010000100101111010001
+                 494 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011100 dout0=10110010111010000100101111010001
+                 498 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011101 dout0=10011010101011110000000111000001
+                 502 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011101 dout0=10011010101011110000000111000001
+                 506 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011101 dout0=10011010101011110000000111000001
+                 510 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011101 dout0=10011010101011110000000111000001
+                 514 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011110 dout0=10101100101010001000001011001111
+                 518 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011110 dout0=10101100101010001000001011001111
+                 522 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011110 dout0=10101100101010001000001011001111
+                 526 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011110 dout0=10101100101010001000001011001111
+                 530 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000011111 dout0=10011011101010011001011100010010
+                 534 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000011111 dout0=10011011101010011001011100010010
+                 538 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000011111 dout0=10011011101010011001011100010010
+                 542 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000011111 dout0=10011011101010011001011100010010
+                 546 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100000 dout0=10000111011110001101110100110001
+                 550 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100000 dout0=10000111011110001101110100110001
+                 554 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100000 dout0=10000111011110001101110100110001
+                 558 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100000 dout0=10000111011110001101110100110001
+                 562 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100001 dout0=00101001100111010010001011000100
+                 566 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100001 dout0=00101001100111010010001011000100
+                 570 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100001 dout0=00101001100111010010001011000100
+                 574 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100001 dout0=00101001100111010010001011000100
+                 578 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100010 dout0=11001100101101101110000110011110
+                 582 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100010 dout0=11001100101101101110000110011110
+                 586 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100010 dout0=11001100101101101110000110011110
+                 590 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100010 dout0=11001100101101101110000110011110
+                 594 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100011 dout0=01100011000100110000111010110110
+                 598 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100011 dout0=01100011000100110000111010110110
+                 602 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100011 dout0=01100011000100110000111010110110
+                 606 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100011 dout0=01100011000100110000111010110110
+                 610 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100100 dout0=00010011000110011010110111100010
+                 614 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100100 dout0=00010011000110011010110111100010
+                 618 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100100 dout0=00010011000110011010110111100010
+                 622 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100100 dout0=00010011000110011010110111100010
+                 626 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100101 dout0=01000101011110001011001001101100
+                 630 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100101 dout0=01000101011110001011001001101100
+                 634 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100101 dout0=01000101011110001011001001101100
+                 638 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100101 dout0=01000101011110001011001001101100
+                 642 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100110 dout0=10100010001101100111010001100010
+                 646 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100110 dout0=10100010001101100111010001100010
+                 650 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100110 dout0=10100010001101100111010001100010
+                 654 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100110 dout0=10100010001101100111010001100010
+                 658 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000100111 dout0=10010001100010101100111101010100
+                 662 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000100111 dout0=10010001100010101100111101010100
+                 666 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000100111 dout0=10010001100010101100111101010100
+                 670 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000100111 dout0=10010001100010101100111101010100
+                 674 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101000 dout0=01100011001011110001111111001110
+                 678 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101000 dout0=01100011001011110001111111001110
+                 682 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101000 dout0=01100011001011110001111111001110
+                 686 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101000 dout0=01100011001011110001111111001110
+                 690 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101001 dout0=00101110000111110100110010001001
+                 694 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101001 dout0=00101110000111110100110010001001
+                 698 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101001 dout0=00101110000111110100110010001001
+                 702 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101001 dout0=00101110000111110100110010001001
+                 706 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101010 dout0=00100000100000000110110011101011
+                 710 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101010 dout0=00100000100000000110110011101011
+                 714 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101010 dout0=00100000100000000110110011101011
+                 718 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101010 dout0=00100000100000000110110011101011
+                 722 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101011 dout0=01110011010000011000101110001100
+                 726 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101011 dout0=01110011010000011000101110001100
+                 730 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101011 dout0=01110011010000011000101110001100
+                 734 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101011 dout0=01110011010000011000101110001100
+                 738 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101100 dout0=11110001011010101110111000001111
+                 742 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101100 dout0=11110001011010101110111000001111
+                 746 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101100 dout0=11110001011010101110111000001111
+                 750 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101100 dout0=11110001011010101110111000001111
+                 754 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101101 dout0=00111110000100100001001101010100
+                 758 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101101 dout0=00111110000100100001001101010100
+                 762 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101101 dout0=00111110000100100001001101010100
+                 766 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101101 dout0=00111110000100100001001101010100
+                 770 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101110 dout0=10111001100010001110110001101111
+                 774 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101110 dout0=10111001100010001110110001101111
+                 778 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101110 dout0=10111001100010001110110001101111
+                 782 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101110 dout0=10111001100010001110110001101111
+                 786 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000101111 dout0=10011011111010001101011001011111
+                 790 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000101111 dout0=10011011111010001101011001011111
+                 794 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000101111 dout0=10011011111010001101011001011111
+                 798 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000101111 dout0=10011011111010001101011001011111
+                 802 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110000 dout0=11000011110110101110101110011001
+                 806 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110000 dout0=11000011110110101110101110011001
+                 810 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110000 dout0=11000011110110101110101110011001
+                 814 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110000 dout0=11000011110110101110101110011001
+                 818 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110001 dout0=01011000100001000011111110100010
+                 822 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110001 dout0=01011000100001000011111110100010
+                 826 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110001 dout0=01011000100001000011111110100010
+                 830 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110001 dout0=01011000100001000011111110100010
+                 834 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110010 dout0=00110110100111100001111100111110
+                 838 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110010 dout0=00110110100111100001111100111110
+                 842 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110010 dout0=00110110100111100001111100111110
+                 846 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110010 dout0=00110110100111100001111100111110
+                 850 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110011 dout0=00010101101011101010110110001100
+                 854 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110011 dout0=00010101101011101010110110001100
+                 858 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110011 dout0=00010101101011101010110110001100
+                 862 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110011 dout0=00010101101011101010110110001100
+                 866 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110100 dout0=01110001111010000000001010010101
+                 870 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110100 dout0=01110001111010000000001010010101
+                 874 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110100 dout0=01110001111010000000001010010101
+                 878 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110100 dout0=01110001111010000000001010010101
+                 882 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110101 dout0=11010100011110010000111110001101
+                 886 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110101 dout0=11010100011110010000111110001101
+                 890 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110101 dout0=11010100011110010000111110001101
+                 894 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110101 dout0=11010100011110010000111110001101
+                 898 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110110 dout0=00010111001000010001000010111011
+                 902 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110110 dout0=00010111001000010001000010111011
+                 906 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110110 dout0=00010111001000010001000010111011
+                 910 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110110 dout0=00010111001000010001000010111011
+                 914 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000110111 dout0=00100001001001011100000101000001
+                 918 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000110111 dout0=00100001001001011100000101000001
+                 922 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000110111 dout0=00100001001001011100000101000001
+                 926 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000110111 dout0=00100001001001011100000101000001
+                 930 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000111000 dout0=00111000010001101000000100101101
+                 934 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000111000 dout0=00111000010001101000000100101101
+                 938 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000111000 dout0=00111000010001101000000100101101
+                 942 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000111000 dout0=00111000010001101000000100101101
+                 946 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000111001 dout0=00111110000010100100010100100001
+                 950 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000111001 dout0=00111110000010100100010100100001
+                 954 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000111001 dout0=00111110000010100100010100100001
+                 958 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000111001 dout0=00111110000010100100010100100001
+                 962 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000111010 dout0=10001000110111011010100100111100
+                 966 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000111010 dout0=10001000110111011010100100111100
+                 970 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000111010 dout0=10001000110111011010100100111100
+                 974 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000111010 dout0=10001000110111011010100100111100
+                 978 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000111011 dout0=01101000010111010100101111011011
+                 982 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000111011 dout0=01101000010111010100101111011011
+                 986 Reading tb_memory_ctrl.DUT.mem_gen[2].u_mem addr0=000111011 dout0=01101000010111010100101111011011
+                 990 Reading tb_memory_ctrl.DUT.mem_gen[3].u_mem addr0=000111011 dout0=01101000010111010100101111011011
+                 994 Reading tb_memory_ctrl.DUT.mem_gen[0].u_mem addr0=000111100 dout0=11011111001110011011010000110001
+                 998 Reading tb_memory_ctrl.DUT.mem_gen[1].u_mem addr0=000111100 dout0=11011111001110011011010000110001
 Simulation complete via $finish(1) at time 1 US + 0
-../tb/tb_mem_mult.sv:130         #(TIME_OUT) $finish(1);
+../tb/tb_mem_ctrl_phd.sv:78         #(TIME_OUT) $finish(1);
 xcelium> ^C
 xcelium> exit
-TOOL:	xrun(64)	24.09-s001: Exiting on Nov 05, 2026 at 11:26:30 -03  (total: 00:00:44)
+...Regained control from SimVision
+-------------------------------------
+TOOL:	xrun(64)	24.09-s001: Exiting on Nov 25, 2026 at 12:12:14 -03  (total: 00:01:10)

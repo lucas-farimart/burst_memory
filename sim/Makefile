@@ -1,9 +1,8 @@
 #=======================================================
 #  VARIAVEIS
 #=======================================================
-FLAGS = -64bit -sv -access +rwc -timescale 1ns/1ns
-BURST_FILES = -f run_burst.f
-MULT_FILES  = -f run_mult.f
+TIME_SCALE = -timescale 1ns/10ps
+FLAGS = -64bit -sv -access +rwc $(TIME_SCALE)
 
 #=======================================================
 #  COMANDOS
@@ -18,15 +17,19 @@ elaborate:
 
 burst:
 	clear
-	xrun $(FLAGS) $(BURST_FILES)
+	xrun $(FLAGS) -f run_burst.f
 
 burst-gui:
 	clear
-	xrun $(FLAGS) $(BURST_FILES) -gui
+	xrun $(FLAGS) -f run_burst.f -gui
+
+phased-gui:
+	clear
+	xrun $(FLAGS) -f run_phased.f -gui
 
 burst-mult:
 	clear
-	xrun $(FLAGS) $(MULT_FILES) -gui
+	xrun $(FLAGS) -f run_mult.f -gui
 
 clean:
 	@rm -rf waveforms/waves.shm ./xcelium.d ./erros.log ./xrun.key ./xrun.history

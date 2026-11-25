@@ -1,11 +1,11 @@
-# SimVision Command Script (Thu Oct 29 16:32:05 -03 2026)
+# SimVision Command Script (Mon Nov 09 10:13:28 -03 2026)
 #
 # Version 24.09.s001
 #
 # You can restore this configuration with:
 #
-#     simvision -input /home/aluno/works/burst_memory/sim/burst.svcf
-#  or simvision -input /home/aluno/works/burst_memory/sim/burst.svcf database1 database2 ...
+#     simvision -input burst.svcf
+#  or simvision -input burst.svcf database1 database2 ...
 #
 
 
@@ -66,9 +66,21 @@ preferences set toolbar-TimeSearch-WatchWindow {
 #
 array set dbNames ""
 set dbNames(realName1) [database require waves  -hints {
-	file ./waves.shm/waves.trn
-	file /home/aluno/works/burst_memory/sim/waves.shm/waves.trn
+	file ./waves.shm/waves-1.trn
+	file /home/aluno/works/burst_memory/sim/waves.shm/waves-1.trn
 }]
+
+#
+# Markers
+#
+set time 35000ps
+if {[catch {marker new -name  {Marker 2} -time $time}] != ""} {
+    marker set -using {Marker 2} -time $time -locked 0 
+}
+set time 25000ps
+if {[catch {marker new -name  {Marker 1} -time $time}] != ""} {
+    marker set -using {Marker 1} -time $time -locked 0 
+}
 
 #
 # Mnemonic Maps
@@ -83,8 +95,8 @@ mmap new  -reuse -name {Example Map} -radix %x -contents {{%b=11???? -bgcolor or
 #
 # Waveform windows
 #
-if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1920x1015+0+0}] != ""} {
-    window geometry "Waveform 1" 1920x1015+0+0
+if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1918x1010+0+0}] != ""} {
+    window geometry "Waveform 1" 1918x1010+0+0
 }
 window target "Waveform 1" on
 waveform using {Waveform 1}
@@ -111,35 +123,13 @@ set id [waveform add -signals [subst  {
 waveform format $id -color #ffffff
 set id [waveform add -cdivider divider]
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[4:0]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[3:0]}]}
 	} ]]
-waveform format $id -color #00ff99
 waveform hierarchy expand $id
-set id2 [lindex [waveform hierarchy content $id] 0]
-waveform format $id2 -color #00ff99
-set id2 [lindex [waveform hierarchy content $id] 1]
-waveform format $id2 -color #00ff99
-set id2 [lindex [waveform hierarchy content $id] 2]
-waveform format $id2 -color #00ff99
-set id2 [lindex [waveform hierarchy content $id] 3]
-waveform format $id2 -color #00ff99
-set id2 [lindex [waveform hierarchy content $id] 4]
-waveform format $id2 -color #00ff99
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.valid[4:0]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.valid[3:0]}]}
 	} ]]
-waveform format $id -color #00ff00
 waveform hierarchy expand $id
-set id2 [lindex [waveform hierarchy content $id] 0]
-waveform format $id2 -color #00ff00
-set id2 [lindex [waveform hierarchy content $id] 1]
-waveform format $id2 -color #00ff00
-set id2 [lindex [waveform hierarchy content $id] 2]
-waveform format $id2 -color #00ff00
-set id2 [lindex [waveform hierarchy content $id] 3]
-waveform format $id2 -color #00ff00
-set id2 [lindex [waveform hierarchy content $id] 4]
-waveform format $id2 -color #00ff00
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.valid_o}]}
 	} ]]
@@ -157,17 +147,54 @@ set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_REQ[1:0]}]}
 	} ]]
 waveform format $id -color #00ffff
+set id [waveform add -cdivider divider]
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_RSP[2:0]}]}
 	} ]]
-waveform format $id -color #00ffff
+waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_RSP[2:0]}]}
 	} ]]
-waveform format $id -color #00ffff
+waveform format $id -color #00ff99
 set id [waveform add -cdivider divider]
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.ADDR_W}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.DATA_W}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.DEPTH}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.MAX_SIZE}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.MEM_LATENCY}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.SYS_CLOCK}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.TEST_SIZE}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.TIME_OUT}]}
+	} ]]
+waveform format $id -radix %d
+set id [waveform add -signals [subst  {
+	{simulator::[format {tb_memory_ctrl.V_TIME}]}
+	} ]]
+waveform format $id -radix %d
 
-waveform xview limits 0 217731ps
+waveform xview limits 17009ps 47541ps
 
 #
 # Waveform Window Links
@@ -177,7 +204,7 @@ waveform xview limits 0 217731ps
 # Console windows
 #
 console set -windowname Console
-window geometry Console 960x1043+1920+0
+window geometry Console 960x1010+1920+0
 
 #
 # Layout selection

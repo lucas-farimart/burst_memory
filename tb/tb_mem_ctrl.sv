@@ -12,8 +12,8 @@ module tb_memory_ctrl;
     parameter int  DATA_W = 32;
     parameter int  DEPTH  = 512;
 
-    parameter int  MAX_SIZE  = 4; 
-    parameter int  TEST_SIZE = 4;
+    parameter int  MAX_SIZE  = 5; 
+    parameter int  TEST_SIZE = 5;
 
     parameter time SYS_CLOCK   = 2ns;
     parameter time MEM_LATENCY = 8ns;
@@ -92,9 +92,9 @@ module tb_memory_ctrl;
         #(TIME_OUT) $finish(1);
     end
 
-    initial begin
-        $sdf_annotate("mult_ctrl_synth.sdf", tb_memory_mult);
-    end
+    // initial begin
+    //     $sdf_annotate("mem_ctrl_synth.sdf", tb_memory_ctrl);
+    // end
 
     // initial begin
     //     $monitor("t=%0t clk=%b rstn=%b enb_i=%b rdata_o=%h", $time, clk, rstn, enb_i, rdata_o);
