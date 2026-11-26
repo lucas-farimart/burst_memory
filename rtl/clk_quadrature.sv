@@ -1,0 +1,28 @@
+module clk_quadrature (
+    input  logic clk_4x,
+    input  logic rstn,
+    output logic clk_0,
+    output logic clk_90,
+    output logic clk_180,
+    output logic clk_270
+);
+
+    logic q0, q1;
+
+    always_ff @(posedge clk_4x or negedge rstn) begin
+        if (!rstn) 
+            {q1,q0} <= 2'b00;
+        else begin
+            q0 <= ~q1;   // Johnson de 2 bits: 00 → 01 → 11 → 10 → 00
+            q1 <=  q0;
+        end
+    end
+
+    always_comb begin
+        clk_0   =  q0; 
+        clk_90  =  q1; 
+        clk_180 = ~q0; 
+        clk_270 = ~q1;
+    end
+
+endmodule

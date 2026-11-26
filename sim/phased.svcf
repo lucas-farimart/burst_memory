@@ -1,6 +1,6 @@
-# SimVision Command Script (Wed Nov 25 12:12:07 -03 2026)
+# SimVision Command Script (Thu Nov 26 12:28:39 -03 2026)
 #
-# Version 24.09.s001
+# Version 23.09.s003
 #
 # You can restore this configuration with:
 #
@@ -19,18 +19,18 @@ preferences set toolbar-Standard-WatchWindow {
 preferences set toolbar-txe_waveform_navigate-WaveWindow {
   usual
   shown 1
-  position -row 2 -pos 3
+  position -row 3
 }
-preferences set waveform-print-variables all
-preferences set waveform-print-time range
 preferences set expand-attributes begin_time
 preferences set plugin-enable-svdatabrowser-new 1
-preferences set cursorctl-dont-show-sync-warning 1
 preferences set toolbar-Windows-WatchWindow {
   usual
   shown 0
 }
-preferences set waveform-print-paper {A4 (210mm x 297mm)}
+preferences set toolbar-Search-Console {
+  usual
+  position -anchor e
+}
 preferences set toolbar-txe_waveform_toggle-WaveWindow {
   usual
   position -pos 1
@@ -39,15 +39,15 @@ preferences set plugin-enable-groupscope 0
 preferences set toolbar-txe_waveform_view-WaveWindow {
   usual
   shown 1
-  position -row 2 -pos 4 -anchor e
+  position -row 3
 }
+preferences set standard-methodology-filtering 1
 preferences set plugin-enable-interleaveandcompare 0
 preferences set plugin-enable-waveformfrequencyplot 0
 preferences set toolbar-SimControl-WatchWindow {
   usual
   shown 0
 }
-preferences set waveform-print-colors {Color on white}
 preferences set toolbar-Windows-WaveWindow {
   usual
   position -pos 2
@@ -60,15 +60,81 @@ preferences set toolbar-TimeSearch-WatchWindow {
   usual
   shown 0
 }
+preferences set toolbar-txe_waveform_view-WaveWindow {
+  usual
+  shown 1
+  position -row 2 -pos 4 -anchor e
+}
+preferences set waveform-print-paper {A4 (210mm x 297mm)}
+preferences set cursorctl-dont-show-sync-warning 1
+preferences set waveform-print-variables all
+preferences set waveform-print-time range
+preferences set waveform-print-colors {Color on white}
+preferences set toolbar-txe_waveform_navigate-WaveWindow {
+  usual
+  shown 1
+  position -row 2 -pos 3
+}
 
 #
 # PPE data
 #
 array set dbNames ""
 set dbNames(realName1) [database require waves  -hints {
-	file ./waves.shm/waves.trn
-	file /home/aluno/works/burst_memory/sim/waves.shm/waves.trn
+	file ./waves.shm/waves-2.trn
+	file /home/lucas.martins/workspace/burst_memory/sim/waves.shm/waves-2.trn
 }]
+#
+# Groups
+#
+catch {group new -name STATES -overlay 0}
+catch {group new -name RDATAS -overlay 0}
+catch {group new -name WDATAS -overlay 0}
+catch {group new -name CLOCKS -overlay 0}
+group using STATES
+group set -overlay 0
+group set -comment {}
+group clear 0 end
+
+group insert \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_LAT[2:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_REQ[2:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_RSP[2:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_LAT[2:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_REQ[2:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_RSP[2:0]}]} ]
+group using RDATAS
+group set -overlay 0
+group set -comment {}
+group clear 0 end
+
+group insert \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[1]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[2]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[3]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata_o[31:0]}]} ]
+group using WDATAS
+group set -overlay 0
+group set -comment {}
+group clear 0 end
+
+group insert \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.din0[31:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[1].u_mem.din0[31:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[2].u_mem.din0[31:0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[3].u_mem.din0[31:0]}]} ]
+group using CLOCKS
+group set -overlay 0
+group set -comment {}
+group clear 0 end
+
+group insert \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[0]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[1]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[2]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[3]}]} ] \
+    [subst  {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_mem[3:0]}]} ]
 
 #
 # Mnemonic Maps
@@ -83,8 +149,8 @@ mmap new  -reuse -name {Example Map} -radix %x -contents {{%b=11???? -bgcolor or
 #
 # Waveform windows
 #
-if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1920x1011+0+0}] != ""} {
-    window geometry "Waveform 1" 1920x1011+0+0
+if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1920x1016+-1+26}] != ""} {
+    window geometry "Waveform 1" 1920x1016+-1+26
 }
 window target "Waveform 1" on
 waveform using {Waveform 1}
@@ -111,86 +177,189 @@ set id [waveform add -signals [subst  {
 	} ]]
 set id [waveform add -cdivider divider]
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[0]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.we_i}]}
 	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[1]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.we[3:0]}]}
 	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[2]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.addr_i[10:0]}]}
 	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[3]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.wdata_i[31:0]}]}
 	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.addr[8:0]}]}
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.wdata[0:3]}]}
 	} ]]
-waveform format $id -color #00ff99
-waveform hierarchy collapse $id
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[0]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[1]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[2]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[3]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata_o[31:0]}]}
-	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -cdivider divider]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_DLY[2:0]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_REQ[2:0]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_RSP[2:0]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_DLY[2:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_REQ[2:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_RSP[2:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -cdivider divider]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[0]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[1]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[2]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[3]}]}
-	} ]]
 
-waveform xview limits 0 200470ps
+set groupId0 [waveform add -groups CLOCKS]
+waveform format $groupId0 -namecolor #00ff99
+set gpGlist0 [waveform hierarchy contents $groupId0]
+set gpID0 [lindex $gpGlist0 0]
+foreach {name attrs} [subst  {
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[0]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[1]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[2]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_phased[3]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.clk_mem[3:0]}]} {-color #99ff00}
+}] childcmds {
+    {}
+    {}
+    {}
+    {}
+    {
+        set id $gpID0
+        waveform hierarchy expand $id
+        set id2 [lindex [waveform hierarchy content $id] 0]
+        waveform format $id2 -color #99ff00
+        set id2 [lindex [waveform hierarchy content $id] 1]
+        waveform format $id2 -color #99ff00
+        set id2 [lindex [waveform hierarchy content $id] 2]
+        waveform format $id2 -color #99ff00
+        set id2 [lindex [waveform hierarchy content $id] 3]
+        waveform format $id2 -color #99ff00
+        waveform hierarchy collapse $id
+    }
+} {
+    set expected [ join [waveform signals -format fullpath $gpID0] ]
+    if {[string equal $name $expected] || $name == "cdivider"} {
+        if {$attrs != ""} {
+            eval waveform format $gpID0 $attrs
+        }
+        if { $childcmds != ""} {
+            eval $childcmds
+        }
+    }
+    set gpGlist0 [lrange $gpGlist0 1 end]
+    set gpID0 [lindex $gpGlist0 0]
+}
+waveform hierarchy collapse $groupId0
+
+set id [waveform add -cdivider divider]
+
+set groupId0 [waveform add -groups STATES]
+waveform format $groupId0 -namecolor #00ffff
+set gpGlist0 [waveform hierarchy contents $groupId0]
+set gpID0 [lindex $gpGlist0 0]
+foreach {name attrs} [subst  {
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_LAT[2:0]}]} {-color #0099ff}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_REQ[2:0]}]} {-color #0099ff}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.NS_RSP[2:0]}]} {-color #0099ff}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_LAT[2:0]}]} {-color #00ffff}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_REQ[2:0]}]} {-color #00ffff}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.CS_RSP[2:0]}]} {-color #00ffff}
+}] childcmds {
+    {}
+    {}
+    {}
+    {}
+    {}
+    {}
+} {
+    set expected [ join [waveform signals -format fullpath $gpID0] ]
+    if {[string equal $name $expected] || $name == "cdivider"} {
+        if {$attrs != ""} {
+            eval waveform format $gpID0 $attrs
+        }
+        if { $childcmds != ""} {
+            eval $childcmds
+        }
+    }
+    set gpGlist0 [lrange $gpGlist0 1 end]
+    set gpID0 [lindex $gpGlist0 0]
+}
+waveform hierarchy collapse $groupId0
+
+set id [waveform add -cdivider divider]
+
+set groupId0 [waveform add -groups RDATAS]
+waveform format $groupId0 -namecolor #ff9900
+set gpGlist0 [waveform hierarchy contents $groupId0]
+set gpID0 [lindex $gpGlist0 0]
+foreach {name attrs} [subst  {
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[0]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[1]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[2]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata[3]}]} {-color #00ff99}
+    {$dbNames(realName1)::[format {tb_memory_ctrl.DUT.rdata_o[31:0]}]} {-color #00ff99}
+}] childcmds {
+    {}
+    {}
+    {}
+    {}
+    {}
+} {
+    set expected [ join [waveform signals -format fullpath $gpID0] ]
+    if {[string equal $name $expected] || $name == "cdivider"} {
+        if {$attrs != ""} {
+            eval waveform format $gpID0 $attrs
+        }
+        if { $childcmds != ""} {
+            eval $childcmds
+        }
+    }
+    set gpGlist0 [lrange $gpGlist0 1 end]
+    set gpID0 [lindex $gpGlist0 0]
+}
+waveform hierarchy collapse $groupId0
+
+
+set groupId0 [waveform add -groups WDATAS]
+
+set id [waveform add -cdivider divider]
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[0]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[1]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[2]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[3]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[4]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[5]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[6]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.mem[7]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.csb0}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.web0}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.mem_gen[0].u_mem.addr0[8:0]}]}
+	} ]]
+waveform format $id -color #999999
+set id [waveform add -cdivider divider]
+set id [waveform add -signals [subst  {
+	{$dbNames(realName1)::[format {tb_memory_ctrl.DUT.req[3:0]}]}
+	} ]]
+waveform format $id -color #999999
+waveform hierarchy collapse $id
+
+waveform xview limits 0 363930ps
 
 #
 # Waveform Window Links
@@ -200,7 +369,7 @@ waveform xview limits 0 200470ps
 # Console windows
 #
 console set -windowname Console
-window geometry Console 730x250+261+564
+window geometry Console 960x1043+1910+-8
 
 #
 # Layout selection

@@ -9,18 +9,30 @@
 module tb_memory_ctrl;
 
     parameter int  MAX_SIZE = 4;
-    parameter int  ADDR_W   = 9;
+    parameter int  ADDR_W   = 11;
     parameter int  DATA_W   = 32;
 
-    parameter time CORE_CLOCK = 2ns;   // 500 MHz
-    parameter time SYS_CLOCK  = 8ns;   // 125 MHz
-    parameter time TIME_OUT   = 1us;
-    parameter time SETUP_TIME = 1ns;
+    parameter time CORE_CLOCK = 2ns;   // 400 MHz
+    parameter time SYS_CLOCK  = 8ns;   // 100 MHz
+    parameter time TIME_OUT   = 2us;
+    parameter time SETUP_SYS  = 4ns;
+    parameter time HOLD_SYS   = 3ns;
+    parameter time SETUP_CORE = 1ns;
+    parameter time HOLD_CORE  = 1ns;
+
+    parameter ADDR0_INIT = 'h000; // ate 1FFh
+    parameter ADDR1_INIT = 'h200; // ate 3FFh
+    parameter ADDR2_INIT = 'h400; // ate 5FFh
+    parameter ADDR3_INIT = 'h600; // ate 7FFh
 
     logic              sys_clk;
     logic              core_clk;
     logic              rstn;
     logic              enb_i;
+    logic              mode_i;
+    logic              we_i;
+    logic [ADDR_W-1:0] addr_i, addr_incr;
+    logic [DATA_W-1:0] wdata_i;
     logic [DATA_W-1:0] rdata_o;
 
     //====================================================
@@ -35,6 +47,10 @@ module tb_memory_ctrl;
         .core_clk    ( core_clk ),
         .rstn        ( rstn     ),
         .enb_i       ( enb_i    ),
+        .mode_i      ( mode_i   ),
+        .we_i        ( we_i     ),
+        .addr_i      ( addr_i   ),
+        .wdata_i     ( wdata_i  ),
         .rdata_o     ( rdata_o  )
     );
 
@@ -52,23 +68,56 @@ module tb_memory_ctrl;
         $display("===========================================================================");
         $display("\n");
                                         
+        repeat(2) @(negedge core_clk);  rstn = 1;
         repeat(2) @(negedge core_clk); 
-        rstn = 1;
 
+        //-------------------------------------------
+        //  Writing on Memories w/ setup/hold
+        //-------------------------------------------
+        write_rotine( ADDR0_INIT, 32 );
+        write_rotine( ADDR1_INIT, 32 );
+        write_rotine( ADDR2_INIT, 32 );
+        write_rotine( ADDR3_INIT, 32 );
+
+        //-------------------------------------------
+        //  Starts Reading
+        //-------------------------------------------
         repeat(5) @(negedge core_clk); 
-        #(SETUP_TIME) enb_i  = 1;
-
-        // repeat(1) @(negedge clk); 
-        // enb_i = 0;
+        #(SETUP_CORE) enb_i  = 1;
 
     end
+
+    task write_rotine (
+        input logic [ADDR_W-1:0] addr_base,
+        input int num_writes
+    );
+        repeat(num_writes) begin 
+            @(negedge sys_clk); 
+            #(SETUP_SYS) 
+            we_i = 0;
+            addr_i = addr_base + addr_incr;
+            wdata_i = $random;
+            @(posedge sys_clk); 
+            #(HOLD_SYS)
+            we_i = 1;
+            addr_incr += 4;
+            wdata_i = '1;
+        end
+    endtask
 
     //====================================================
     //  Clock/Reset Generation & Timeout Handler
     //====================================================
     initial begin 
-        rstn  = 0;    sys_clk  = 0;
-        enb_i = 0;    core_clk = 0;
+        sys_clk   = 0;   
+        core_clk  = 0;   
+        rstn      = 0;
+        enb_i     = 0;
+        mode_i    = 0;
+        we_i      = 1;
+        wdata_i   = '1; 
+        addr_i    = '0; 
+        addr_incr = '0;
     end
 
     always #(SYS_CLOCK)  sys_clk  = ~sys_clk;

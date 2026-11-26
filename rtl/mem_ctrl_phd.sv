@@ -9,72 +9,81 @@
 
 module memory_ctrl_phd #(
     parameter int  MAX_SIZE = 4,
-    parameter int  ADDR_W   = 9,
+    parameter int  ADDR_W   = 11,
     parameter int  DATA_W   = 32
 )(
     input  logic              sys_clk,
     input  logic              core_clk,
     input  logic              rstn,
     input  logic              enb_i,
+    input  logic              mode_i,
+    input  logic              we_i,
+    input  logic [ADDR_W-1:0] addr_i,
+    input  logic [DATA_W-1:0] wdata_i,
     output logic [DATA_W-1:0] rdata_o
 );
 
     //==========================================================
     //  Internos
     //==========================================================
-    logic [MAX_SIZE-1:0] req;
-    logic [MAX_SIZE-1:0] we;
-    logic [MAX_SIZE-1:0] clk_phased;
-    logic [ADDR_W-1:0]   addr;
-    logic [DATA_W-1:0]   wdata [MAX_SIZE];
-    logic [DATA_W-1:0]   rdata [MAX_SIZE];
+    logic [MAX_SIZE-1:0]  req;
+    logic [MAX_SIZE-1:0]  we;
+    logic [MAX_SIZE-1:0]  clk_phased;
+    logic [MAX_SIZE-1:0]  clk_mem;
+    logic [DATA_W-1:0]    rdata [MAX_SIZE];
+    logic [DATA_W-1:0]    wdata [MAX_SIZE];
     
     logic delay;
 
-    typedef enum logic [2:0] { IDLE_REQ, REQ0, REQ1, REQ2, REQ3 }       state_req;
+    typedef enum logic [2:0] { IDLE_REQ, REQ0, REQ1, REQ2, REQ3       } state_req;
     typedef enum logic [2:0] { IDLE_RSP, GET0, GET1, GET2, GET3, WAIT } state_rsp;
-    typedef enum logic [2:0] { IDLE_DLY, DS0,  DS1,  DS2,  DS3,  WORK } state_dly;
+    typedef enum logic [2:0] { IDLE_LAT, DS0,  DS1,  DS2,  DS3,  WORK } state_lat;
     
     state_req CS_REQ, NS_REQ; 
     state_rsp CS_RSP, NS_RSP; 
-    state_dly CS_DLY, NS_DLY; 
+    state_lat CS_LAT, NS_LAT; 
 
     //==========================================================
     //  Write Data Assignment
     //==========================================================
-    generate
-    for (genvar l = 0; l < MAX_SIZE; l++) begin
-        always_ff @(posedge core_clk or negedge rstn) begin : wdata_gen
-            if (!rstn)           
-                wdata[l] <= '0;
-            else if(req[MAX_SIZE-1]) 
-                wdata[l] <= '0;
-        end
-    end
-    endgenerate
-
-    //==========================================================
-    //  Address Generator
-    //==========================================================
-    always_ff @(posedge sys_clk or negedge rstn) begin : addr_gen
-        if (!rstn) 
-            addr <= '0;
-        else if (enb_i)
-            addr <= addr + 1;
+    always_comb begin : wdata_gen
+        we[0] = we_i && (addr_i[10:9]==2'b00);    wdata[0] = (~we[0]) ? wdata_i : 'z;
+        we[1] = we_i && (addr_i[10:9]==2'b01);    wdata[1] = (~we[1]) ? wdata_i : 'z;
+        we[2] = we_i && (addr_i[10:9]==2'b10);    wdata[2] = (~we[2]) ? wdata_i : 'z;
+        we[3] = we_i && (addr_i[10:9]==2'b11);    wdata[3] = (~we[3]) ? wdata_i : 'z;
     end
 
     //==========================================================
     //  Defasagem do clock lento (sys_clk)
     //==========================================================
-    always_ff @(posedge core_clk or negedge rstn) begin : clk_phasing
-        if (!rstn)           
-            clk_phased <= '0;
-        else begin 
-            clk_phased[0] <= sys_clk;
-            clk_phased[1] <= clk_phased[0];
-            clk_phased[2] <= clk_phased[1];
-            clk_phased[3] <= clk_phased[2];
-        end
+    // always_ff @(posedge core_clk or negedge rstn) begin : clk_phasing
+    //     if (!rstn)           
+    //         clk_phased <= '0;
+    //     else begin 
+    //         clk_phased[0] <= sys_clk;
+    //         clk_phased[1] <= clk_phased[0];
+    //         clk_phased[2] <= clk_phased[1];
+    //         clk_phased[3] <= clk_phased[2];
+    //     end
+    // end
+
+    clk_quadrature clk_ph_gen (
+        .clk_4x   ( core_clk      ),
+        .rstn     ( rstn          ),
+        .clk_0    ( clk_phased[0] ),
+        .clk_90   ( clk_phased[1] ),
+        .clk_180  ( clk_phased[2] ),
+        .clk_270  ( clk_phased[3] )
+    );
+
+    //==========================================================
+    //  Clock efetivo para as Memorias
+    //==========================================================
+    always_comb begin : clk_mems
+        clk_mem[0] = (mode_i) ? clk_phased[0] : sys_clk;
+        clk_mem[1] = (mode_i) ? clk_phased[1] : sys_clk;
+        clk_mem[2] = (mode_i) ? clk_phased[2] : sys_clk;
+        clk_mem[3] = (mode_i) ? clk_phased[3] : sys_clk;
     end
 
     //==========================================================
@@ -97,15 +106,16 @@ module memory_ctrl_phd #(
     end
 
     always_comb begin
-        req[0] = ~(CS_REQ == REQ0 || CS_REQ == REQ1); 
-        req[1] = ~(CS_REQ == REQ1 || CS_REQ == REQ2); 
-        req[2] = ~(CS_REQ == REQ2 || CS_REQ == REQ3); 
-        req[3] = ~(CS_REQ == REQ3 || CS_REQ == REQ0 && CS_RSP != WAIT) ; 
+        req[0] = (mode_i) ? ~(CS_REQ == REQ0 || CS_REQ == REQ1) : we[0]; 
+        req[1] = (mode_i) ? ~(CS_REQ == REQ1 || CS_REQ == REQ2) : we[1]; 
+        req[2] = (mode_i) ? ~(CS_REQ == REQ2 || CS_REQ == REQ3) : we[2]; 
+        req[3] = (mode_i) ? ~(CS_REQ == REQ3 || CS_REQ == REQ0) : we[3];
+        // req[0] = we[0] || ~(CS_REQ == REQ0 || CS_REQ == REQ1); 
+        // req[1] = we[1] || ~(CS_REQ == REQ1 || CS_REQ == REQ2); 
+        // req[2] = we[2] || ~(CS_REQ == REQ2 || CS_REQ == REQ3); 
+        // req[3] = we[3] || ~(CS_REQ == REQ3 || CS_REQ == REQ0 && CS_RSP != WAIT) ; 
     end
 
-    assign we = '1;  // só leitura por enquanto
-    // always_comb we = (CS_REQ != IDLE_REQ);
-    
     //==========================================================
     //  Maquina de estados para RESPOSTA (rsp) 
     //==========================================================
@@ -129,22 +139,22 @@ module memory_ctrl_phd #(
     //==========================================================
     //  Maquina de estados para DELAY INICIAL (dly) 
     //==========================================================
-    always_comb delay = (NS_DLY==WORK);
+    always_comb delay = (NS_LAT==WORK);
 
     always_ff @(posedge core_clk or negedge rstn) begin
-        if (!rstn) CS_DLY <= IDLE_DLY;
-        else       CS_DLY <= NS_DLY;
+        if (!rstn) CS_LAT <= IDLE_LAT;
+        else       CS_LAT <= NS_LAT;
     end
 
     always_comb begin
-        case (CS_DLY)
-            IDLE_DLY: NS_DLY = (enb_i) ? DS0 : IDLE_DLY;
-            DS0:      NS_DLY = DS1;
-            DS1:      NS_DLY = DS2;
-            DS2:      NS_DLY = DS3;
-            DS3:      NS_DLY = WORK;
-            WORK:     NS_DLY = (~enb_i) ? IDLE_DLY : WORK;
-            default:  NS_DLY = IDLE_DLY;
+        case (CS_LAT)
+            IDLE_LAT: NS_LAT = (enb_i) ? DS0 : IDLE_LAT;
+            DS0:      NS_LAT = DS1;
+            DS1:      NS_LAT = DS2;
+            DS2:      NS_LAT = DS3;
+            DS3:      NS_LAT = WORK;
+            WORK:     NS_LAT = (~enb_i) ? IDLE_LAT : WORK;
+            default:  NS_LAT = IDLE_LAT;
         endcase
     end  
 
@@ -154,12 +164,12 @@ module memory_ctrl_phd #(
     generate
     for (genvar j=0; j<MAX_SIZE; j++) begin : mem_gen
         sram_32x512_1rw u_mem (
-            .clk0  ( clk_phased[j] ),
-            .csb0  ( req[j]        ),
-            .web0  ( we[j]         ),
-            .addr0 ( addr          ),
-            .din0  ( wdata[j]      ),
-            .dout0 ( rdata[j]      ) 
+            .clk0  ( clk_mem[j]  ),
+            .csb0  ( req[j]      ),
+            .web0  ( we[j]       ),
+            .addr0 ( addr_i[8:0] ),
+            .din0  ( wdata[j]    ),
+            .dout0 ( rdata[j]    ) 
         );
     end
     endgenerate
