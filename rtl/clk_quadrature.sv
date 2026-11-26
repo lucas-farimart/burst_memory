@@ -1,6 +1,7 @@
 module clk_quadrature (
     input  logic clk_4x,
     input  logic rstn,
+    input  logic enb_i,
     output logic clk_0,
     output logic clk_90,
     output logic clk_180,
@@ -19,10 +20,10 @@ module clk_quadrature (
     end
 
     always_comb begin
-        clk_0   =  q0; 
-        clk_90  =  q1; 
-        clk_180 = ~q0; 
-        clk_270 = ~q1;
+        clk_0   = (enb_i) ? ~q0 : 0; 
+        clk_90  = (enb_i) ? ~q1 : 0; 
+        clk_180 = (enb_i) ?  q0 : 0; 
+        clk_270 = (enb_i) ?  q1 : 0;
     end
 
 endmodule

@@ -47,29 +47,19 @@ module memory_ctrl_phd #(
     //  Write Data Assignment
     //==========================================================
     always_comb begin : wdata_gen
-        we[0] = we_i && (addr_i[10:9]==2'b00);    wdata[0] = (~we[0]) ? wdata_i : 'z;
-        we[1] = we_i && (addr_i[10:9]==2'b01);    wdata[1] = (~we[1]) ? wdata_i : 'z;
-        we[2] = we_i && (addr_i[10:9]==2'b10);    wdata[2] = (~we[2]) ? wdata_i : 'z;
-        we[3] = we_i && (addr_i[10:9]==2'b11);    wdata[3] = (~we[3]) ? wdata_i : 'z;
+        we[0] = (addr_i[10:9]==2'b00) ? we_i : 1;     wdata[0] = (~we[0]) ? wdata_i : 'z;
+        we[1] = (addr_i[10:9]==2'b01) ? we_i : 1;     wdata[1] = (~we[1]) ? wdata_i : 'z;
+        we[2] = (addr_i[10:9]==2'b10) ? we_i : 1;     wdata[2] = (~we[2]) ? wdata_i : 'z;
+        we[3] = (addr_i[10:9]==2'b11) ? we_i : 1;     wdata[3] = (~we[3]) ? wdata_i : 'z;
     end
 
     //==========================================================
     //  Defasagem do clock lento (sys_clk)
     //==========================================================
-    // always_ff @(posedge core_clk or negedge rstn) begin : clk_phasing
-    //     if (!rstn)           
-    //         clk_phased <= '0;
-    //     else begin 
-    //         clk_phased[0] <= sys_clk;
-    //         clk_phased[1] <= clk_phased[0];
-    //         clk_phased[2] <= clk_phased[1];
-    //         clk_phased[3] <= clk_phased[2];
-    //     end
-    // end
-
     clk_quadrature clk_ph_gen (
         .clk_4x   ( core_clk      ),
         .rstn     ( rstn          ),
+        .enb_i    ( enb_i         ),
         .clk_0    ( clk_phased[0] ),
         .clk_90   ( clk_phased[1] ),
         .clk_180  ( clk_phased[2] ),
@@ -106,10 +96,10 @@ module memory_ctrl_phd #(
     end
 
     always_comb begin
-        req[0] = (mode_i) ? ~(CS_REQ == REQ0 || CS_REQ == REQ1) : we[0]; 
-        req[1] = (mode_i) ? ~(CS_REQ == REQ1 || CS_REQ == REQ2) : we[1]; 
-        req[2] = (mode_i) ? ~(CS_REQ == REQ2 || CS_REQ == REQ3) : we[2]; 
-        req[3] = (mode_i) ? ~(CS_REQ == REQ3 || CS_REQ == REQ0) : we[3];
+        req[0] = (mode_i) ? 0 : we[0]; 
+        req[1] = (mode_i) ? 0 : we[1]; 
+        req[2] = (mode_i) ? 0 : we[2]; 
+        req[3] = (mode_i) ? 0 : we[3];
         // req[0] = we[0] || ~(CS_REQ == REQ0 || CS_REQ == REQ1); 
         // req[1] = we[1] || ~(CS_REQ == REQ1 || CS_REQ == REQ2); 
         // req[2] = we[2] || ~(CS_REQ == REQ2 || CS_REQ == REQ3); 

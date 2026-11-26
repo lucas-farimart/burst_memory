@@ -14,7 +14,7 @@ module tb_memory_ctrl;
 
     parameter time CORE_CLOCK = 2ns;   // 400 MHz
     parameter time SYS_CLOCK  = 8ns;   // 100 MHz
-    parameter time TIME_OUT   = 2us;
+    parameter time TIME_OUT   = 4us;   // Max simulation time
     parameter time SETUP_SYS  = 4ns;
     parameter time HOLD_SYS   = 3ns;
     parameter time SETUP_CORE = 1ns;
@@ -83,7 +83,15 @@ module tb_memory_ctrl;
         //  Starts Reading
         //-------------------------------------------
         repeat(5) @(negedge core_clk); 
-        #(SETUP_CORE) enb_i  = 1;
+        #(SETUP_CORE) 
+        enb_i  = 1;
+        mode_i = 1;
+        we_i   = 1;
+
+        read_rotine( ADDR0_INIT, 16 );
+        read_rotine( ADDR1_INIT, 16 );
+        read_rotine( ADDR2_INIT, 16 );
+        read_rotine( ADDR3_INIT, 16 );
 
     end
 
@@ -91,17 +99,32 @@ module tb_memory_ctrl;
         input logic [ADDR_W-1:0] addr_base,
         input int num_writes
     );
+        addr_incr = 0;
         repeat(num_writes) begin 
             @(negedge sys_clk); 
             #(SETUP_SYS) 
             we_i = 0;
             addr_i = addr_base + addr_incr;
-            wdata_i = $random;
+            // wdata_i = $random;
+            wdata_i = addr_i;
             @(posedge sys_clk); 
             #(HOLD_SYS)
             we_i = 1;
             addr_incr += 4;
             wdata_i = '1;
+        end
+    endtask
+
+    task read_rotine (
+        input logic [ADDR_W-1:0] addr_base,
+        input int num_reads
+    );
+        addr_incr = 0;
+        repeat(num_reads) begin 
+            addr_i = addr_base + addr_incr;
+            @(posedge sys_clk);
+            addr_incr += 1;
+            @(negedge core_clk);
         end
     endtask
 
