@@ -14,7 +14,7 @@ module sram_32x512_1rw(
     clk0,csb0,web0,addr0,din0,dout0
   );
 
-  parameter DATA_WIDTH = 32 ;
+  parameter DATA_WIDTH = 8 ;
   parameter ADDR_WIDTH = 9 ;
   parameter RAM_DEPTH = 1 << ADDR_WIDTH;
   // FIXME: This delay is arbitrary.
@@ -42,7 +42,10 @@ module sram_32x512_1rw(
   reg [DATA_WIDTH-1:0]  dout0;
 
   // LOAD DATA FROM FILE
-  initial $readmemh("../data/exp1.hex",mem);
+  initial begin
+    if(DATA_WIDTH==32) $readmemh("../data/exp1.hex",mem);
+    if(DATA_WIDTH==8)  $readmemh("../data/randata_8b.hex",mem);
+  end
 
   // All inputs are registers
   always @(posedge clk0)

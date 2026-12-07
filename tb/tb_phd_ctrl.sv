@@ -12,8 +12,8 @@ module tb_memory_ctrl;
     parameter int  ADDR_W   = 11;
     parameter int  DATA_W   = 32;
 
-    parameter time CORE_CLOCK = 2ns;   // 500 MHz
-    parameter time SYS_CLOCK  = 8ns;   // 125 MHz
+    parameter time CORE_CLOCK = 2ns;   // 400 MHz
+    parameter time SYS_CLOCK  = 8ns;   // 100 MHz
     parameter time TIME_OUT   = 4us;   // Max simulation time
     parameter time SETUP_SYS  = 4ns;
     parameter time HOLD_SYS   = 3ns;
@@ -67,6 +67,7 @@ module tb_memory_ctrl;
         $display("   |_| |_||_\\__,_/__/\\___\\__,_| |_|  |_\\___|_|_|_\\___/_| |_\\___/__/  ");
         $display("===========================================================================");
         $display("\n");
+                        
                                         
         repeat(2) @(negedge core_clk);  rstn = 1;
         repeat(2) @(negedge core_clk); 
@@ -100,13 +101,17 @@ module tb_memory_ctrl;
         input int init_incr,
         input int num_writes
     );
+        addr_i = 0; 
         addr_incr = 0;
+        $display("\n");
         repeat(num_writes) begin 
             @(negedge sys_clk); 
             #(SETUP_SYS) 
             we_i = 0;
-            addr_i = addr_base + addr_incr;
-            wdata_i = addr_i + 4; // wdata_i = $random;
+            addr_i = addr_base + addr_incr; 
+            wdata_i = addr_i[8:0]*4 + init_incr;  
+            $display("[%0t] block = %h | addr_i = %h | wdata_i = %h",
+                $time,addr_i[10:9],addr_i[8:0],wdata_i);
             @(posedge sys_clk); 
             #(HOLD_SYS)
             we_i = 1;
@@ -132,12 +137,9 @@ module tb_memory_ctrl;
     //  Clock/Reset Generation & Timeout Handler
     //====================================================
     initial begin 
-        sys_clk   = 0;   
-        core_clk  = 0;   
-        rstn      = 0;
-        enb_i     = 0;
-        mode_i    = 0;
-        we_i      = 1;
+        sys_clk   = 0;     enb_i  = 0;   
+        core_clk  = 0;     mode_i = 0;   
+        rstn      = 0;     we_i   = 1;
         wdata_i   = '1; 
         addr_i    = '0; 
         addr_incr = '0;

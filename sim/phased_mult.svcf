@@ -1,6 +1,6 @@
-# SimVision Command Script (Mon Dec 07 11:48:58 -03 2026)
+# SimVision Command Script (Mon Dec 07 16:30:42 -03 2026)
 #
-# Version 24.09.s001
+# Version 23.09.s003
 #
 # You can restore this configuration with:
 #
@@ -19,18 +19,18 @@ preferences set toolbar-Standard-WatchWindow {
 preferences set toolbar-txe_waveform_navigate-WaveWindow {
   usual
   shown 1
-  position -row 2 -pos 3
+  position -row 3
 }
-preferences set waveform-print-variables all
-preferences set waveform-print-time range
 preferences set expand-attributes begin_time
 preferences set plugin-enable-svdatabrowser-new 1
-preferences set cursorctl-dont-show-sync-warning 1
 preferences set toolbar-Windows-WatchWindow {
   usual
   shown 0
 }
-preferences set waveform-print-paper {A4 (210mm x 297mm)}
+preferences set toolbar-Search-Console {
+  usual
+  position -anchor e
+}
 preferences set toolbar-txe_waveform_toggle-WaveWindow {
   usual
   position -pos 1
@@ -39,15 +39,15 @@ preferences set plugin-enable-groupscope 0
 preferences set toolbar-txe_waveform_view-WaveWindow {
   usual
   shown 1
-  position -row 2 -pos 4 -anchor e
+  position -row 3
 }
+preferences set standard-methodology-filtering 1
 preferences set plugin-enable-interleaveandcompare 0
 preferences set plugin-enable-waveformfrequencyplot 0
 preferences set toolbar-SimControl-WatchWindow {
   usual
   shown 0
 }
-preferences set waveform-print-colors {Color on white}
 preferences set toolbar-Windows-WaveWindow {
   usual
   position -pos 2
@@ -60,6 +60,21 @@ preferences set toolbar-TimeSearch-WatchWindow {
   usual
   shown 0
 }
+preferences set toolbar-txe_waveform_view-WaveWindow {
+  usual
+  shown 1
+  position -row 2 -pos 4 -anchor e
+}
+preferences set waveform-print-paper {A4 (210mm x 297mm)}
+preferences set cursorctl-dont-show-sync-warning 1
+preferences set waveform-print-variables all
+preferences set waveform-print-time range
+preferences set waveform-print-colors {Color on white}
+preferences set toolbar-txe_waveform_navigate-WaveWindow {
+  usual
+  shown 1
+  position -row 2 -pos 3
+}
 
 #
 # PPE data
@@ -67,7 +82,7 @@ preferences set toolbar-TimeSearch-WatchWindow {
 array set dbNames ""
 set dbNames(realName1) [database require waves  -hints {
 	file ./waves.shm/waves.trn
-	file /home/aluno/works/burst_memory/sim/waves.shm/waves.trn
+	file /home/lucas.martins/workspace/burst_memory/sim/waves.shm/waves.trn
 }]
 
 #
@@ -83,8 +98,8 @@ mmap new  -reuse -name {Example Map} -radix %x -contents {{%b=11???? -bgcolor or
 #
 # Waveform windows
 #
-if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1918x1010+0+0}] != ""} {
-    window geometry "Waveform 1" 1918x1010+0+0
+if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1920x1016+0+0}] != ""} {
+    window geometry "Waveform 1" 1920x1016+0+0
 }
 window target "Waveform 1" on
 waveform using {Waveform 1}
@@ -123,7 +138,7 @@ waveform format $id -color #00ffff
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.rdata_0_o[7:0]}]}
 	} ]]
-waveform format $id -color #00ffff
+waveform format $id -radix %d -color #00ffff
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.wdata_0_i[7:0]}]}
 	} ]]
@@ -136,22 +151,6 @@ set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.wdata_i[7:0]}]}
 	} ]]
 waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[1].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[2].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ffff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[3].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ffff
 set id [waveform add -cdivider divider]
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.addr_1_i[10:0]}]}
@@ -160,7 +159,7 @@ waveform format $id -color #00ff99
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.rdata_1_o[7:0]}]}
 	} ]]
-waveform format $id -color #00ff99
+waveform format $id -radix %d -color #00ff99
 set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.wdata_1_i[7:0]}]}
 	} ]]
@@ -173,96 +172,23 @@ set id [waveform add -signals [subst  {
 	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.wdata_i[7:0]}]}
 	} ]]
 waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[0].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[2].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ff99
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[3].u_mem.din0_reg[7:0]}]}
-	} ]]
-waveform format $id -color #00ff99
 set id [waveform add -cdivider divider]
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[0]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[1]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[2]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[3]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[4]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[5]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[6]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_0.mem_gen[0].u_mem.mem[7]}]}
-	} ]]
-waveform format $id -color #0099ff
-set id [waveform add -cdivider divider]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[0]}]}
+	{$dbNames(realName1)::[format {tb_phased_mult.mult_vld_i}]}
 	} ]]
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[1]}]}
+	{$dbNames(realName1)::[format {tb_phased_mult.mult_vld_o}]}
 	} ]]
 set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[2]}]}
+	{$dbNames(realName1)::[format {tb_phased_mult.mult_o[15:0]}]}
 	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[3]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[4]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[5]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[6]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[7]}]}
-	} ]]
-set id [waveform add -signals [subst  {
-	{$dbNames(realName1)::[format {tb_phased_mult.subsys_1.mem_gen[1].u_mem.mem[0:511]}]}
-	} ]]
-waveform hierarchy collapse $id
+waveform format $id -radix %d
 
-waveform xview limits 2018290ps 2181700ps
+waveform xview limits 2059140ps 2174820ps
 
 #
 # Waveform Window Links
 #
-
-#
-# Console windows
-#
-console set -windowname Console
-window geometry Console 730x250+261+564
 
 #
 # Layout selection

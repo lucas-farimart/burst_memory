@@ -10,7 +10,7 @@ module tb_phased_mult;
 
     parameter int  MAX_SIZE = 4;
     parameter int  ADDR_W   = 11;
-    parameter int  DATA_W   = 32;
+    parameter int  DATA_W   = 8;
 
     parameter time CORE_CLOCK = 2ns;   // 500 MHz
     parameter time SYS_CLOCK  = 8ns;   // 125 MHz
@@ -115,7 +115,6 @@ module tb_phased_mult;
         $display("\n");
 
                                                          
-
         repeat(2) @(negedge core_clk);  rstn = 1;
         repeat(2) @(negedge core_clk); 
 
@@ -148,19 +147,22 @@ module tb_phased_mult;
         input int init_incr,
         input int num_writes
     );
+        addr_0_i = 0; 
+        addr_1_i = 0;
         addr_incr = 0;
+        $display("\n");
         repeat(num_writes) begin 
             @(negedge sys_clk); 
             #(SETUP_SYS) 
             we_i = 0;
-            addr_0_i  = addr_base + addr_incr;
-            addr_1_i  = addr_base + addr_incr;
-            wdata_0_i = addr_incr + init_incr; // wdata_i = $random;
-            wdata_1_i = addr_incr + init_incr; // wdata_i = $random;
+            addr_0_i = addr_base + addr_incr; 
+            addr_1_i = addr_base + addr_incr; 
+            wdata_0_i = addr_0_i[8:0]*4 + init_incr;
+            wdata_1_i = addr_1_i[8:0]*4 + init_incr;  
             @(posedge sys_clk); 
             #(HOLD_SYS)
             we_i = 1;
-            addr_incr += 4;
+            addr_incr += 1;
             wdata_0_i = '1;
             wdata_1_i = '1;
         end

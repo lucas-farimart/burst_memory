@@ -28,6 +28,7 @@ module memory_ctrl_phd #(
     //  Internos
     //==========================================================
     logic                 enb_r;
+    logic                 vld_r;
     logic [MAX_SIZE-1:0]  req;
     logic [MAX_SIZE-1:0]  we;
     logic [MAX_SIZE-1:0]  clk_phased;
@@ -130,7 +131,7 @@ module memory_ctrl_phd #(
             GET1:     NS_RSP = (enb_r) ? GET2 : IDLE_RSP;
             GET2:     NS_RSP = (enb_r) ? GET3 : IDLE_RSP;
             GET3:     NS_RSP = (enb_r) ? GET0 : IDLE_RSP;
-            WAIT:     NS_RSP = (vld_o) ? GET0 : WAIT;
+            WAIT:     NS_RSP = (vld_r) ? GET0 : WAIT;
             default:  NS_RSP = IDLE_RSP;
         endcase
     end  
@@ -138,7 +139,12 @@ module memory_ctrl_phd #(
     //==========================================================
     //  Maquina de estados para DELAY INICIAL (dly) 
     //==========================================================
-    always_comb vld_o = (NS_LAT==WORK);
+    always_comb vld_r = (NS_LAT==WORK);
+
+    always_ff @(posedge core_clk or negedge rstn) begin
+       if(!rstn) vld_o <= 0; 
+       else      vld_o <= vld_r; 
+    end
 
     always_ff @(posedge core_clk or negedge rstn) begin
         if (!rstn) CS_LAT <= IDLE_LAT;
