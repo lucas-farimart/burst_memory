@@ -7,13 +7,9 @@ FLAGS = -64bit -sv -access +rwc $(TIME_SCALE)
 #=======================================================
 #  COMANDOS
 #=======================================================
-.PHONY: all elaborate burst burst-gui burst-mult debug clean
+.PHONY: all burst burst-gui burst-mult phased-gui phased-mult debug clean
 
 all: clean burst
-
-elaborate:
-	clear
-	xrun -elaborate $(FLAGS) $(BURST_FILES)
 
 burst:
 	clear
@@ -30,6 +26,10 @@ phased-gui:
 burst-mult:
 	clear
 	xrun $(FLAGS) -f run_mult.f -gui
+
+phased-mult:
+	clear
+	xrun $(FLAGS) -f run_phased_mult.f -gui
 
 clean:
 	@rm -rf waveforms/waves.shm ./xcelium.d ./erros.log ./xrun.key ./xrun.history

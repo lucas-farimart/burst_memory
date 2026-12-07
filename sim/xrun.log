@@ -1,5 +1,5 @@
-xrun(64): 23.09-s003: (c) Copyright 1995-2023 Cadence Design Systems, Inc.
-TOOL:	xrun(64)	23.09-s003: Started on Nov 27, 2026 at 17:45:01 -03
+xrun(64): 24.09-s001: (c) Copyright 1995-2024 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	24.09-s001: Started on Dec 07, 2026 at 12:12:12 -03
 xrun
 	-64bit
 	-sv
@@ -9,23 +9,28 @@ xrun
 		../rtl/sram_32x512_1rw.v
 		../rtl/clk_quadrature.sv
 		../rtl/mem_ctrl_phd.sv
-		../tb/tb_mem_ctrl_phd.sv
+		../tb/tb_phd_ctrl.sv
 	-gui
 	-s
-Recompiling... reason: file '../rtl/clk_quadrature.sv' is newer than expected.
-	expected: Fri Nov 27 17:43:33 2026
-	actual:   Fri Nov 27 17:44:57 2026
-file: ../rtl/clk_quadrature.sv
-	module worklib.clk_quadrature:sv
+Recompiling... reason: file '../tb/tb_phd_ctrl.sv' is newer than expected.
+	expected: Mon Dec  7 12:11:35 2026
+	actual:   Mon Dec  7 12:12:08 2026
+file: ../tb/tb_phd_ctrl.sv
+	module worklib.tb_memory_ctrl:sv
 		errors: 0, warnings: 0
 		Caching library 'worklib' ....... Done
 	Elaborating the design hierarchy:
+    ) DUT (
+        |
+xmelab: *W,CUVWSP (../tb/tb_phd_ctrl.sv,45|8): 1 output port was not connected:
+xmelab: (../rtl/mem_ctrl_phd.sv,24): vld_o
+
 	Top level design units:
 		tb_memory_ctrl
 	Building instance overlay tables: .................... Done
 	Generating native compiled code:
-		worklib.clk_quadrature:sv <0x724382fd>
-			streams:   4, words:  1985
+		worklib.tb_memory_ctrl:sv <0x41330596>
+			streams:  16, words: 17209
 	Building instance specific data structures.
 	Loading native compiled code:     .................... Done
 	Design hierarchy summary:
@@ -42,7 +47,7 @@ file: ../rtl/clk_quadrature.sv
 	Writing initial simulation snapshot: worklib.tb_memory_ctrl:sv
 xmsim: *W,NOMTDGUI: Multi-Threaded Dumping is disabled for interactive debug mode.
 xcelium> 
-xcelium> source /Tools/cadence/XCELIUM2309/tools/xcelium/files/xmsimrc
+xcelium> source /usr/local/cds/XCELIUM2409/tools/xcelium/files/xmsimrc
 xcelium> 
 -------------------------------------
 Relinquished control to SimVision...
@@ -61,9 +66,7 @@ xcelium> run
 
 
 Simulation complete via $finish(1) at time 4 US + 0
-../tb/tb_mem_ctrl_phd.sv:150         #(TIME_OUT) $finish(1);
+../tb/tb_phd_ctrl.sv:150         #(TIME_OUT) $finish(1);
 xcelium> ^C
 xcelium> exit
-...Regained control from SimVision
--------------------------------------
-TOOL:	xrun(64)	23.09-s003: Exiting on Nov 27, 2026 at 17:45:58 -03  (total: 00:00:57)
+TOOL:	xrun(64)	24.09-s001: Exiting on Dec 07, 2026 at 12:14:28 -03  (total: 00:02:16)

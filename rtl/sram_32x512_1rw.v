@@ -64,7 +64,7 @@ module sram_32x512_1rw(
   always @ (negedge clk0)
   begin : MEM_WRITE0
     if ( !csb0_reg && !web0_reg ) begin
-        mem[addr0_reg][31:0] = din0_reg[31:0];
+        mem[addr0_reg][DATA_WIDTH-1:0] = din0_reg[DATA_WIDTH-1:0];
     end
   end
 

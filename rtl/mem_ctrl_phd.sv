@@ -10,7 +10,7 @@
 module memory_ctrl_phd #(
     parameter int  MAX_SIZE = 4,
     parameter int  ADDR_W   = 11,
-    parameter int  DATA_W   = 32
+    parameter int  DATA_W   = 8
 )(
     input  logic              sys_clk,
     input  logic              core_clk,
@@ -20,7 +20,8 @@ module memory_ctrl_phd #(
     input  logic              we_i,
     input  logic [ADDR_W-1:0] addr_i,
     input  logic [DATA_W-1:0] wdata_i,
-    output logic [DATA_W-1:0] rdata_o
+    output logic [DATA_W-1:0] rdata_o,
+    output logic              vld_o
 );
 
     //==========================================================
@@ -33,8 +34,6 @@ module memory_ctrl_phd #(
     logic [MAX_SIZE-1:0]  clk_mem;
     logic [DATA_W-1:0]    rdata [MAX_SIZE];
     logic [DATA_W-1:0]    wdata [MAX_SIZE];
-    
-    logic delay;
 
     typedef enum logic [2:0] { IDLE_REQ, REQ0, REQ1, REQ2, REQ3       } state_req;
     typedef enum logic [2:0] { IDLE_RSP, GET0, GET1, GET2, GET3, WAIT } state_rsp;
@@ -53,10 +52,14 @@ module memory_ctrl_phd #(
     //  Write Data Assignment
     //==========================================================
     always_comb begin : wdata_gen
-        we[0] = (addr_i[10:9]==2'b00) ? we_i : 1;     wdata[0] = (~we[0]) ? wdata_i : 'z;
-        we[1] = (addr_i[10:9]==2'b01) ? we_i : 1;     wdata[1] = (~we[1]) ? wdata_i : 'z;
-        we[2] = (addr_i[10:9]==2'b10) ? we_i : 1;     wdata[2] = (~we[2]) ? wdata_i : 'z;
-        we[3] = (addr_i[10:9]==2'b11) ? we_i : 1;     wdata[3] = (~we[3]) ? wdata_i : 'z;
+        we[0] = (addr_i[10:9]==2'b00) ? we_i : 1;
+        we[1] = (addr_i[10:9]==2'b01) ? we_i : 1;
+        we[2] = (addr_i[10:9]==2'b10) ? we_i : 1;
+        we[3] = (addr_i[10:9]==2'b11) ? we_i : 1;
+        wdata[0] = (~we[0]) ? wdata_i : 'z;
+        wdata[1] = (~we[1]) ? wdata_i : 'z;
+        wdata[2] = (~we[2]) ? wdata_i : 'z;
+        wdata[3] = (~we[3]) ? wdata_i : 'z;
     end
 
     //==========================================================
@@ -127,7 +130,7 @@ module memory_ctrl_phd #(
             GET1:     NS_RSP = (enb_r) ? GET2 : IDLE_RSP;
             GET2:     NS_RSP = (enb_r) ? GET3 : IDLE_RSP;
             GET3:     NS_RSP = (enb_r) ? GET0 : IDLE_RSP;
-            WAIT:     NS_RSP = (delay) ? GET0 : WAIT;
+            WAIT:     NS_RSP = (vld_o) ? GET0 : WAIT;
             default:  NS_RSP = IDLE_RSP;
         endcase
     end  
@@ -135,7 +138,7 @@ module memory_ctrl_phd #(
     //==========================================================
     //  Maquina de estados para DELAY INICIAL (dly) 
     //==========================================================
-    always_comb delay = (NS_LAT==WORK);
+    always_comb vld_o = (NS_LAT==WORK);
 
     always_ff @(posedge core_clk or negedge rstn) begin
         if (!rstn) CS_LAT <= IDLE_LAT;
