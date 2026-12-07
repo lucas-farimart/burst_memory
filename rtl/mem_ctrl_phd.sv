@@ -26,6 +26,7 @@ module memory_ctrl_phd #(
     //==========================================================
     //  Internos
     //==========================================================
+    logic                 enb_r;
     logic [MAX_SIZE-1:0]  req;
     logic [MAX_SIZE-1:0]  we;
     logic [MAX_SIZE-1:0]  clk_phased;
@@ -43,6 +44,11 @@ module memory_ctrl_phd #(
     state_rsp CS_RSP, NS_RSP; 
     state_lat CS_LAT, NS_LAT; 
 
+    always_ff @(posedge core_clk or negedge rstn) begin
+        if (!rstn) enb_r <= 0;
+        else       enb_r <= enb_i && ~(CS_LAT==IDLE_LAT); 
+    end
+
     //==========================================================
     //  Write Data Assignment
     //==========================================================
@@ -59,7 +65,7 @@ module memory_ctrl_phd #(
     clk_quadrature clk_ph_gen (
         .clk_4x   ( core_clk      ),
         .rstn     ( rstn          ),
-        .enb_i    ( enb_i         ),
+        .enb_i    ( enb_r         ),
         .clk_0    ( clk_phased[0] ),
         .clk_90   ( clk_phased[1] ),
         .clk_180  ( clk_phased[2] ),
@@ -86,20 +92,20 @@ module memory_ctrl_phd #(
 
     always_comb begin
         case (CS_REQ)
-            IDLE_REQ: NS_REQ = (enb_i) ? REQ0 : IDLE_REQ;
-            REQ0:     NS_REQ = (enb_i) ? REQ1 : IDLE_REQ;
-            REQ1:     NS_REQ = (enb_i) ? REQ2 : IDLE_REQ;
-            REQ2:     NS_REQ = (enb_i) ? REQ3 : IDLE_REQ;
-            REQ3:     NS_REQ = (enb_i) ? REQ0 : IDLE_REQ;
+            IDLE_REQ: NS_REQ = (enb_r) ? REQ0 : IDLE_REQ;
+            REQ0:     NS_REQ = (enb_r) ? REQ1 : IDLE_REQ;
+            REQ1:     NS_REQ = (enb_r) ? REQ2 : IDLE_REQ;
+            REQ2:     NS_REQ = (enb_r) ? REQ3 : IDLE_REQ;
+            REQ3:     NS_REQ = (enb_r) ? REQ0 : IDLE_REQ;
             default:  NS_REQ = IDLE_REQ;
         endcase
     end
 
     always_comb begin
-        req[0] = (mode_i) ? 0 : we[0]; 
-        req[1] = (mode_i) ? 0 : we[1]; 
-        req[2] = (mode_i) ? 0 : we[2]; 
-        req[3] = (mode_i) ? 0 : we[3];
+        req[0] = (mode_i) ? (CS_LAT < DS0) : we[0]; 
+        req[1] = (mode_i) ? (CS_LAT < DS1) : we[1]; 
+        req[2] = (mode_i) ? (CS_LAT < DS2) : we[2]; 
+        req[3] = (mode_i) ? (CS_LAT < DS3) : we[3];
         // req[0] = we[0] || ~(CS_REQ == REQ0 || CS_REQ == REQ1); 
         // req[1] = we[1] || ~(CS_REQ == REQ1 || CS_REQ == REQ2); 
         // req[2] = we[2] || ~(CS_REQ == REQ2 || CS_REQ == REQ3); 
@@ -116,11 +122,11 @@ module memory_ctrl_phd #(
 
     always_comb begin
         case (CS_RSP)
-            IDLE_RSP: NS_RSP = (enb_i) ? WAIT : IDLE_RSP;
-            GET0:     NS_RSP = (enb_i) ? GET1 : IDLE_RSP;
-            GET1:     NS_RSP = (enb_i) ? GET2 : IDLE_RSP;
-            GET2:     NS_RSP = (enb_i) ? GET3 : IDLE_RSP;
-            GET3:     NS_RSP = (enb_i) ? GET0 : IDLE_RSP;
+            IDLE_RSP: NS_RSP = (enb_r) ? WAIT : IDLE_RSP;
+            GET0:     NS_RSP = (enb_r) ? GET1 : IDLE_RSP;
+            GET1:     NS_RSP = (enb_r) ? GET2 : IDLE_RSP;
+            GET2:     NS_RSP = (enb_r) ? GET3 : IDLE_RSP;
+            GET3:     NS_RSP = (enb_r) ? GET0 : IDLE_RSP;
             WAIT:     NS_RSP = (delay) ? GET0 : WAIT;
             default:  NS_RSP = IDLE_RSP;
         endcase

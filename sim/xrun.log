@@ -1,5 +1,5 @@
-xrun(64): 24.09-s001: (c) Copyright 1995-2024 Cadence Design Systems, Inc.
-TOOL:	xrun(64)	24.09-s001: Started on Nov 26, 2026 at 16:59:59 -03
+xrun(64): 23.09-s003: (c) Copyright 1995-2023 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	23.09-s003: Started on Nov 27, 2026 at 17:45:01 -03
 xrun
 	-64bit
 	-sv
@@ -12,11 +12,11 @@ xrun
 		../tb/tb_mem_ctrl_phd.sv
 	-gui
 	-s
-Recompiling... reason: file '../tb/tb_mem_ctrl_phd.sv' is newer than expected.
-	expected: Thu Nov 26 16:50:13 2026
-	actual:   Thu Nov 26 16:59:55 2026
-file: ../tb/tb_mem_ctrl_phd.sv
-	module worklib.tb_memory_ctrl:sv
+Recompiling... reason: file '../rtl/clk_quadrature.sv' is newer than expected.
+	expected: Fri Nov 27 17:43:33 2026
+	actual:   Fri Nov 27 17:44:57 2026
+file: ../rtl/clk_quadrature.sv
+	module worklib.clk_quadrature:sv
 		errors: 0, warnings: 0
 		Caching library 'worklib' ....... Done
 	Elaborating the design hierarchy:
@@ -24,25 +24,25 @@ file: ../tb/tb_mem_ctrl_phd.sv
 		tb_memory_ctrl
 	Building instance overlay tables: .................... Done
 	Generating native compiled code:
-		worklib.tb_memory_ctrl:sv <0x5d6fbdd0>
-			streams:  16, words: 16837
+		worklib.clk_quadrature:sv <0x724382fd>
+			streams:   4, words:  1985
 	Building instance specific data structures.
 	Loading native compiled code:     .................... Done
 	Design hierarchy summary:
 		                  Instances  Unique
 		Modules:                  7       4
-		Registers:               58      40
-		Scalar wires:            26       -
+		Registers:               60      42
+		Scalar wires:            27       -
 		Vectored wires:          20       -
-		Always blocks:           27      18
+		Always blocks:           28      19
 		Initial blocks:           7       4
-		Pseudo assignments:      37       -
-		Process Clocks:           7       5
+		Pseudo assignments:      38       -
+		Process Clocks:           8       5
 		Simulation timescale:  10ps
 	Writing initial simulation snapshot: worklib.tb_memory_ctrl:sv
 xmsim: *W,NOMTDGUI: Multi-Threaded Dumping is disabled for interactive debug mode.
 xcelium> 
-xcelium> source /usr/local/cds/XCELIUM2409/tools/xcelium/files/xmsimrc
+xcelium> source /Tools/cadence/XCELIUM2309/tools/xcelium/files/xmsimrc
 xcelium> 
 -------------------------------------
 Relinquished control to SimVision...
@@ -64,4 +64,6 @@ Simulation complete via $finish(1) at time 4 US + 0
 ../tb/tb_mem_ctrl_phd.sv:150         #(TIME_OUT) $finish(1);
 xcelium> ^C
 xcelium> exit
-TOOL:	xrun(64)	24.09-s001: Exiting on Nov 26, 2026 at 17:06:23 -03  (total: 00:06:24)
+...Regained control from SimVision
+-------------------------------------
+TOOL:	xrun(64)	23.09-s003: Exiting on Nov 27, 2026 at 17:45:58 -03  (total: 00:00:57)

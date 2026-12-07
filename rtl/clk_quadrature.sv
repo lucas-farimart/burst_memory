@@ -14,8 +14,8 @@ module clk_quadrature (
         if (!rstn) 
             {q1,q0} <= 2'b00;
         else begin
-            q0 <= ~q1;   // Johnson de 2 bits: 00 → 01 → 11 → 10 → 00
-            q1 <=  q0;
+            q0 <= ~q1;   // Johnson de 2 bits:
+            q1 <=  q0;   // 00 → 01 → 11 → 10 → 00 ...
         end
     end
 

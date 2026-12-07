@@ -12,8 +12,8 @@ module tb_memory_ctrl;
     parameter int  ADDR_W   = 11;
     parameter int  DATA_W   = 32;
 
-    parameter time CORE_CLOCK = 2ns;   // 400 MHz
-    parameter time SYS_CLOCK  = 8ns;   // 100 MHz
+    parameter time CORE_CLOCK = 2ns;   // 500 MHz
+    parameter time SYS_CLOCK  = 8ns;   // 125 MHz
     parameter time TIME_OUT   = 4us;   // Max simulation time
     parameter time SETUP_SYS  = 4ns;
     parameter time HOLD_SYS   = 3ns;
@@ -72,12 +72,12 @@ module tb_memory_ctrl;
         repeat(2) @(negedge core_clk); 
 
         //-------------------------------------------
-        //  Writing on Memories w/ setup/hold
+        //  Writing with setup/hold
         //-------------------------------------------
-        write_rotine( ADDR0_INIT, 32 );
-        write_rotine( ADDR1_INIT, 32 );
-        write_rotine( ADDR2_INIT, 32 );
-        write_rotine( ADDR3_INIT, 32 );
+        write_rotine( ADDR0_INIT, 0, 32 );
+        write_rotine( ADDR1_INIT, 1, 32 );
+        write_rotine( ADDR2_INIT, 2, 32 );
+        write_rotine( ADDR3_INIT, 3, 32 );
 
         //-------------------------------------------
         //  Starts Reading
@@ -97,6 +97,7 @@ module tb_memory_ctrl;
 
     task write_rotine (
         input logic [ADDR_W-1:0] addr_base,
+        input int init_incr,
         input int num_writes
     );
         addr_incr = 0;
@@ -105,8 +106,7 @@ module tb_memory_ctrl;
             #(SETUP_SYS) 
             we_i = 0;
             addr_i = addr_base + addr_incr;
-            // wdata_i = $random;
-            wdata_i = addr_i;
+            wdata_i = addr_incr + init_incr; // wdata_i = $random;
             @(posedge sys_clk); 
             #(HOLD_SYS)
             we_i = 1;
